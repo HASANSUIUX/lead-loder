@@ -1,1 +1,0 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","cleanUrls":true,"rewrites":[{"destination":"/app/index.html","source":"/app"}]}
