@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Loder — Video Studio</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">LL</div>
+    <div>
+      <h1>Lead Loder</h1>
+      <p class="sub">ভিডিও স্টুডিও — প্রজেক্ট, শট, প্রম্পট, হিস্টোরি</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <span id="mode-badge" class="badge">Local mode</span>
+    <div class="active-account">
+      <label>AI অ্যাকাউন্ট:</label>
+      <select id="active-account-select" aria-label="Active AI account"></select>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-view="projects">প্রজেক্ট</button>
+  <button class="tab" data-view="accounts">AI অ্যাকাউন্ট</button>
+  <button class="tab" data-view="library">লাইব্রেরি</button>
+  <button class="tab" data-view="history">হিস্টোরি</button>
+  <button class="tab" data-view="settings">সেটিংস</button>
+</nav>
+
+<main>
+  <div id="notice" class="notice" hidden></div>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="view-projects" class="view active">
+    <div id="project-list-wrap">
+      <h2>প্রজেক্ট <span class="hint">— প্রতিটা প্রজেক্ট সম্পূর্ণ আলাদা</span></h2>
+      <form id="new-project-form" class="card form-grid">
+        <input id="np-title" placeholder="নতুন প্রজেক্টের নাম (যেমন: GREY: Zero Hour)" required>
+        <input id="np-style" placeholder="স্টাইল (যেমন: cinematic realistic, teal-orange night)">
+        <select id="np-aspect">
+          <option value="2.39:1">2.39:1 — Cinema widescreen</option>
+          <option value="16:9">16:9</option>
+          <option value="21:9">21:9</option>
+          <option value="9:16">9:16 — Vertical</option>
+          <option value="1:1">1:1 — Square</option>
+        </select>
+        <select id="np-language">
+          <option value="English">English</option>
+          <option value="Bengali">Bengali / বাংলা</option>
+          <option value="Hindi">Hindi</option>
+        </select>
+        <button type="submit" class="btn primary">+ নতুন প্রজেক্ট</button>
+      </form>
+      <div id="project-list" class="grid"></div>
+    </div>
+
+    <div id="project-detail" hidden>
+      <button id="back-to-projects" class="btn ghost">← সব প্রজেক্ট</button>
+      <div class="project-head">
+        <h2 id="pd-title"></h2>
+        <div class="project-actions">
+          <button id="export-pack-btn" class="btn">⬇ প্রোডাকশন প্যাক (.md)</button>
+          <button id="delete-project-btn" class="btn danger">প্রজেক্ট মুছুন</button>
+        </div>
+      </div>
+      <p id="pd-meta" class="hint"></p>
+
+      <details class="card">
+        <summary>📖 গল্প পেস্ট করে সিন-শটে ভাঙুন</summary>
+        <p class="hint">গল্প বা স্ক্রিপ্ট পেস্ট করুন — “Scene” / “দৃশ্য” লেখা লাইন নতুন সিন হবে, বাকি অনুচ্ছেদগুলো শট হবে।</p>
+        <textarea id="story-input" rows="6" placeholder="এখানে গল্প পেস্ট করুন..."></textarea>
+        <div class="row">
+          <button id="story-parse-btn" class="btn">ভেঙে দেখুন</button>
+          <button id="story-import-btn" class="btn primary" disabled>এই প্রজেক্টে যোগ করুন</button>
+        </div>
+        <div id="story-preview" class="preview"></div>
+      </details>
+
+      <div class="row space-between">
+        <h3>সিন ও শট</h3>
+        <button id="add-scene-btn" class="btn">+ সিন যোগ করুন</button>
+      </div>
+      <div id="scene-list"></div>
+
+      <section id="shot-editor" class="card" hidden>
+        <h3 id="se-heading">শট</h3>
+        <div class="form-grid">
+          <input id="se-title" placeholder="শটের নাম">
+          <input id="se-duration" type="number" min="1" max="30" step="0.5" placeholder="সময় (সেকেন্ড)">
+          <input id="se-camera" placeholder="ক্যামেরা (যেমন: 35mm, drone push-in)">
+          <input id="se-status" list="status-list" placeholder="স্ট্যাটাস: todo / doing / done / blocked">
+          <datalist id="status-list">
+            <option value="todo"><option value="doing"><option value="done"><option value="blocked">
+          </datalist>
+        </div>
+        <label>অ্যাকশন</label>
+        <textarea id="se-action" rows="2" placeholder="এই শটে কী ঘটে..."></textarea>
+        <label>ডায়ালগ</label>
+        <textarea id="se-dialogue" rows="2" placeholder="ডায়ালগ (যদি থাকে)..."></textarea>
+        <label>মেইন প্রম্পট</label>
+        <textarea id="se-main-prompt" rows="2"></textarea>
+        <label>কারেকশন প্রম্পট</label>
+        <textarea id="se-correction-prompt" rows="2" placeholder="শুধু ভুল ঠিক করার নোট..."></textarea>
+
+        <h4>৪টি কীফ্রেম</h4>
+        <div id="keyframe-grid" class="kf-grid"></div>
+
+        <div class="row">
+          <button id="se-save-btn" class="btn primary">💾 সেভ করুন</button>
+          <button id="se-build-prompt-btn" class="btn">🎬 ভিডিও প্রম্পট বানান</button>
+          <button id="se-delete-btn" class="btn danger">শট মুছুন</button>
+        </div>
+        <div id="video-prompt-out" class="preview" hidden>
+          <div class="row space-between">
+            <strong>ভিডিও প্রম্পট</strong>
+            <button id="copy-prompt-btn" class="btn small">কপি করুন</button>
+          </div>
+          <pre id="video-prompt-text"></pre>
+          <p class="hint">এই প্রম্পট + START ফ্রেম (প্রথম ফ্রেম) আর END ফ্রেম (শেষ ফ্রেম) আপনার AI অ্যাপে (Muse / Seedance / Higgsfield) দিয়ে ভিডিও বানান।</p>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ AI ACCOUNTS ============ -->
+  <section id="view-accounts" class="view">
+    <h2>AI অ্যাকাউন্ট <span class="hint">— একবারে একটা চালু থাকে; বদলালে প্রজেক্টে কোনো ইফেক্ট পড়ে না</span></h2>
+    <form id="new-account-form" class="card form-grid">
+      <select id="na-service">
+        <option value="Muse">Muse</option>
+        <option value="Higgsfield">Higgsfield</option>
+        <option value="Seedance">Seedance</option>
+        <option value="Other">Other</option>
+      </select>
+      <input id="na-name" placeholder="অ্যাকাউন্টের নাম (যেমন: নিজের, ভাইয়ার USA)" required>
+      <input id="na-note" placeholder="নোট (ঐচ্ছিক)">
+      <button type="submit" class="btn primary">+ অ্যাকাউন্ট যোগ করুন</button>
+    </form>
+    <div id="account-list" class="grid"></div>
+    <p class="hint">⚠️ এখানে পাসওয়ার্ড রাখা হয় না — শুধু অ্যাকাউন্টের নাম। ভিডিও বানানোর জন্য ওই AI-এর নিজের অ্যাপে লগইন করুন।</p>
+  </section>
+
+  <!-- ============ LIBRARY ============ -->
+  <section id="view-library" class="view">
+    <h2>লাইব্রেরি <span class="hint">— ক্যারেক্টার ও লোকেশন লক</span></h2>
+    <p class="hint" id="library-project-hint">প্রথমে একটা প্রজেক্ট খুলুন।</p>
+    <form id="new-asset-form" class="card form-grid" hidden>
+      <input id="na-asset-name" placeholder="নাম (যেমন: Rayhan / Rooftop)" required>
+      <select id="na-asset-kind">
+        <option value="character">Character</option>
+        <option value="location">Location</option>
+      </select>
+      <textarea id="na-asset-lock" rows="3" placeholder="লক বর্ণনা — চেহারা / পোশাক / জায়গার বিবরণ, যা কখনো বদলাবে না..."></textarea>
+      <button type="submit" class="btn primary">+ লাইব্রেরিতে যোগ করুন</button>
+    </form>
+    <div id="asset-list" class="grid"></div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section id="view-history" class="view">
+    <h2>হিস্টোরি <span class="hint">— সব কাজের রেকর্ড</span></h2>
+    <div id="history-list"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings" class="view">
+    <h2>সেটিংস</h2>
+    <div class="card">
+      <h3>ডেটা কোথায় থাকবে</h3>
+      <p class="hint" id="settings-mode-text"></p>
+      <label>Supabase URL</label>
+      <input id="set-sb-url" placeholder="https://xyzcompany.supabase.co">
+      <label>Supabase anon key</label>
+      <input id="set-sb-key" type="password" placeholder="eyJhbGciOi...">
+      <div class="row">
+        <button id="save-settings-btn" class="btn primary">সেভ করুন</button>
+        <button id="use-local-btn" class="btn">শুধু এই ব্রাউজারে রাখুন (Local)</button>
+      </div>
+      <p class="hint">Supabase সেট করলে সব ডিভাইসে (PC, ল্যাপটপ, ফোন, ভাইয়ার PC) একই ডেটা দেখাবে। না করলে ডেটা শুধু এই ব্রাউজারেই থাকবে।</p>
+    </div>
+    <div class="card" id="auth-card" hidden>
+      <h3>সাইন ইন (Supabase)</h3>
+      <p class="hint" id="auth-status">সাইন ইন করা নেই।</p>
+      <p class="hint">⚠️ একটাই লগইন দুজনে ব্যবহার করবেন — আপনি আর ভাইয়া একই ইমেইল + পাসওয়ার্ড দিয়ে সাইন ইন করলে দুজনেই একই প্রজেক্ট দেখবেন। আলাদা লগইন করলে আলাদা (খালি) অ্যাপ দেখাবে।</p>
+      <div class="form-grid">
+        <input id="auth-email" type="email" placeholder="ইমেইল">
+        <input id="auth-password" type="password" placeholder="পাসওয়ার্ড">
+      </div>
+      <div class="row">
+        <button id="signup-btn" class="btn">অ্যাকাউন্ট বানান (প্রথমবার)</button>
+        <button id="signin-btn" class="btn primary">সাইন ইন</button>
+        <button id="signout-btn" class="btn ghost">সাইন আউট</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>ব্যাকআপ</h3>
+      <p class="hint">সব ডেটা একটা JSON ফাইল হিসেবে ডাউনলোড করে রাখুন — সপ্তাহে একবার।</p>
+      <button id="backup-btn" class="btn">⬇ সব ডেটার ব্যাকআপ (.json)</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Lead Loder — প্রম্পট, ফ্রেম আর হিস্টোরি এখানে; ভিডিও বানানো আপনার AI অ্যাপে।</p>
+</footer>
+
+<input type="file" id="hidden-file-input" accept="image/*" hidden>
+<script src="../js/config.js"></script>
+<script src="../js/bundle.js"></script>
+</body>
+</html>
