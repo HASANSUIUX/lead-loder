@@ -16,6 +16,30 @@
 const LOCAL_KEY = "mh_local_v1";
 const SETTINGS_KEY = "mh_settings_v1";
 
+// App location is fixed to USA (user-set 2026-12-12): wherever in the
+// world the app is opened, it shows the United States location.
+// US Mode is ON by default: en-US locale, America/New_York timezone, USD.
+export const DEFAULT_LOCATION = "United States";
+export const US_MODE = {
+  enabled: true,
+  location: "United States",
+  locale: "en-US",
+  timeZone: "America/New_York",
+  currency: "USD",
+};
+
+export function getDefaultLocation() {
+  return DEFAULT_LOCATION;
+}
+
+export function formatDateTime(iso) {
+  try {
+    return new Date(iso).toLocaleString(US_MODE.locale, { timeZone: US_MODE.timeZone });
+  } catch {
+    return new Date(iso).toLocaleString();
+  }
+}
+
 export function getSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);

@@ -1,5 +1,5 @@
 // Lead Loder — app UI (browser only).
-import { createStore, getSettings, saveSettings, getEffectiveConfig } from "./store.js";
+import { createStore, getSettings, saveSettings, getEffectiveConfig, getDefaultLocation, formatDateTime } from "./store.js";
 import { buildVideoPrompt, buildMainPrompt, KEYFRAMES } from "./prompt.js";
 import { parseStory } from "./story.js";
 import { sketchPlan, drawSketch } from "./sketch.js";
@@ -526,7 +526,7 @@ async function renderHistory() {
   }
   wrap.innerHTML = items
     .map(
-      (h) => `<div class="history-item"><time>${esc(new Date(h.created_at).toLocaleString())}</time><strong>${esc(h.event)}</strong>${h.detail ? ` — ${esc(h.detail)}` : ""}</div>`
+      (h) => `<div class="history-item"><time>${esc(formatDateTime(h.created_at))}</time><strong>${esc(h.event)}</strong>${h.detail ? ` — ${esc(h.detail)}` : ""}</div>`
     )
     .join("");
 }

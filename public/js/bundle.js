@@ -2,6 +2,20 @@
   // public/js/store.js
   var LOCAL_KEY = "mh_local_v1";
   var SETTINGS_KEY = "mh_settings_v1";
+  var US_MODE = {
+    enabled: true,
+    location: "United States",
+    locale: "en-US",
+    timeZone: "America/New_York",
+    currency: "USD"
+  };
+  function formatDateTime(iso) {
+    try {
+      return new Date(iso).toLocaleString(US_MODE.locale, { timeZone: US_MODE.timeZone });
+    } catch {
+      return new Date(iso).toLocaleString();
+    }
+  }
   function getSettings() {
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
@@ -1317,7 +1331,7 @@
       return;
     }
     wrap.innerHTML = items.map(
-      (h) => `<div class="history-item"><time>${esc(new Date(h.created_at).toLocaleString())}</time><strong>${esc(h.event)}</strong>${h.detail ? ` \u2014 ${esc(h.detail)}` : ""}</div>`
+      (h) => `<div class="history-item"><time>${esc(formatDateTime(h.created_at))}</time><strong>${esc(h.event)}</strong>${h.detail ? ` \u2014 ${esc(h.detail)}` : ""}</div>`
     ).join("");
   }
   function renderSettings() {
