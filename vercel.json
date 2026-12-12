@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","cleanUrls":true,"rewrites":[{"destination":"/app/index.html","source":"/app"}]}
+{"$schema":"https://openapi.vercel.sh/vercel.json","cleanUrls":true,"regions":["iad1"],"rewrites":[{"destination":"/app/index.html","source":"/app"}]}
