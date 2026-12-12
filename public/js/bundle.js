@@ -967,13 +967,21 @@
       wrap.innerHTML = `<p class="hint">\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09AA\u09CD\u09B0\u099C\u09C7\u0995\u09CD\u099F \u09A8\u09C7\u0987\u0964 \u0989\u09AA\u09B0\u09C7 \u09A8\u09A4\u09C1\u09A8 \u09AA\u09CD\u09B0\u099C\u09C7\u0995\u09CD\u099F \u09AC\u09BE\u09A8\u09BE\u09A8\u0964</p>`;
       return;
     }
-    wrap.innerHTML = projects.map(
-      (p) => `<div class="card project-card" data-open="${esc(p.id)}">
+    wrap.innerHTML = projects.map((p) => {
+      const hues = [[262, 190], [210, 160], [18, 330], [150, 90], [330, 262], [190, 262]];
+      let h = 0;
+      for (const c of String(p.title || "")) h = (h * 31 + c.charCodeAt(0)) % hues.length;
+      const [h1, h2] = hues[h];
+      return `<div class="card project-card" data-open="${esc(p.id)}">
+        <div class="project-thumb" style="background:linear-gradient(135deg,hsl(${h1} 70% 22%),hsl(${h2} 80% 12%) 60%,#050505)">
+          <span class="thumb-play">\u25B6</span>
+          <span class="thumb-title">${esc(p.title)}</span>
+        </div>
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.style || "")}</p>
         <p><span class="pill">${esc(p.aspect_ratio || "")}</span> <span class="pill">${esc(p.language || "")}</span></p>
-      </div>`
-    ).join("");
+      </div>`;
+    }).join("");
     wrap.querySelectorAll("[data-open]").forEach(
       (el) => el.addEventListener("click", () => openProject(el.dataset.open))
     );
@@ -1048,6 +1056,69 @@
     });
     wireProjectDetail();
     wireSettings();
+    wireHiggsfieldUx();
+  }
+  function wireHiggsfieldUx() {
+    const heroPrompt = $("#hero-prompt");
+    const heroBtn = $("#hero-create-btn");
+    if (heroBtn && heroPrompt) {
+      heroBtn.addEventListener("click", async () => {
+        const text = heroPrompt.value.trim();
+        if (!text) {
+          heroPrompt.focus();
+          return;
+        }
+        const title = text.split(/[.\n]/)[0].slice(0, 60).trim() || "Untitled Project";
+        const p = await store.addProject({
+          title,
+          style: text,
+          aspect_ratio: "2.39:1",
+          language: "English"
+        });
+        heroPrompt.value = "";
+        await refreshProjects();
+        openProject(p.id);
+      });
+      heroPrompt.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) heroBtn.click();
+      });
+    }
+    $$(".preset-chip").forEach(
+      (chip) => chip.addEventListener("click", () => {
+        if (!heroPrompt) return;
+        heroPrompt.value = heroPrompt.value ? `${heroPrompt.value.replace(/[\s.]+$/, "")}. ${chip.dataset.preset}` : chip.dataset.preset;
+        heroPrompt.focus();
+      })
+    );
+    const search = $("#global-search");
+    if (search) {
+      search.addEventListener("input", () => {
+        const q = search.value.trim().toLowerCase();
+        $$("#project-list .project-card").forEach((card) => {
+          card.style.display = !q || card.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+      });
+    }
+    document.addEventListener("keydown", (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
+        ev.preventDefault();
+        if (search) search.focus();
+      }
+    });
+    const topCreate = $("#top-create-btn");
+    if (topCreate) {
+      topCreate.addEventListener("click", () => {
+        switchView("projects");
+        const detail = $("#project-detail");
+        if (detail) detail.hidden = true;
+        const wrap = $("#project-list-wrap");
+        if (wrap) wrap.hidden = false;
+        if (heroPrompt) {
+          heroPrompt.scrollIntoView({ behavior: "smooth", block: "center" });
+          heroPrompt.focus();
+        }
+      });
+    }
   }
   document.addEventListener("DOMContentLoaded", boot);
   async function openProject(id) {
