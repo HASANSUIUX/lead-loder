@@ -12,24 +12,35 @@
     <div class="logo">LL</div>
     <div>
       <h1>Lead Loder</h1>
-      <p class="sub">ভিডিও স্টুডিও — প্রজেক্ট, শট, প্রম্পট, হিস্টোরি</p>
+      <p class="sub">AI Video Studio — Projects, Shots, Prompts, History</p>
     </div>
   </div>
   <div class="top-right">
+    <div class="top-search">
+      <span class="search-icon">⌕</span>
+      <input id="global-search" type="search" placeholder="Search projects…  (Ctrl+K)">
+    </div>
+    <span class="badge on">🇺🇸 US Mode</span>
     <span id="mode-badge" class="badge">Local mode</span>
     <div class="active-account">
-      <label>AI অ্যাকাউন্ট:</label>
+      <label>AI Account:</label>
       <select id="active-account-select" aria-label="Active AI account"></select>
     </div>
+    <button id="top-create-btn" class="btn primary">+ Create</button>
+    <div class="avatar" title="Nahid Hasan">N</div>
   </div>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button class="tab active" data-view="projects">প্রজেক্ট</button>
-  <button class="tab" data-view="accounts">AI অ্যাকাউন্ট</button>
-  <button class="tab" data-view="library">লাইব্রেরি</button>
-  <button class="tab" data-view="history">হিস্টোরি</button>
-  <button class="tab" data-view="settings">সেটিংস</button>
+  <button class="tab active" data-view="projects"><span class="tab-icon">▦</span>Projects</button>
+  <button class="tab" data-view="accounts"><span class="tab-icon">🤖</span>AI Accounts</button>
+  <button class="tab" data-view="library"><span class="tab-icon">🎬</span>Library</button>
+  <button class="tab" data-view="history"><span class="tab-icon">↺</span>History</button>
+  <button class="tab" data-view="settings"><span class="tab-icon">⚙</span>Settings</button>
+  <div class="sidebar-foot">
+    <span class="pill active">🇺🇸 US Mode ON</span>
+    <p class="hint">United States · English (US)<br>America/New_York · USD</p>
+  </div>
 </nav>
 
 <main>
@@ -38,10 +49,30 @@
   <!-- ============ PROJECTS ============ -->
   <section id="view-projects" class="view active">
     <div id="project-list-wrap">
-      <h2>প্রজেক্ট <span class="hint">— প্রতিটা প্রজেক্ট সম্পূর্ণ আলাদা</span></h2>
+      <div class="prompt-hero">
+        <h2 class="prompt-hero-title">What will you create today?</h2>
+        <div class="prompt-box">
+          <textarea id="hero-prompt" rows="2" placeholder="Describe your video idea… e.g. A spy escapes across a rainy Dubai rooftop at midnight, cinematic, teal-orange night"></textarea>
+          <div class="prompt-box-foot">
+            <div class="row" style="margin:0">
+              <span class="pill">🎬 2.39:1 Cinema</span>
+              <span class="pill">English</span>
+              <span class="pill active">🇺🇸 US Mode</span>
+            </div>
+            <button id="hero-create-btn" class="btn primary">Create Project →</button>
+          </div>
+        </div>
+        <div class="row preset-row">
+          <button class="preset-chip" data-preset="Cinematic realistic, rainy night, wet street reflections, warm torch light vs cool blue night">🌧 Rainy Night</button>
+          <button class="preset-chip" data-preset="Spy action, anamorphic lens, teal-orange night, light haze, slow motion">🕶 Spy Action</button>
+          <button class="preset-chip" data-preset="Japanese anime, cel shading, chibi comedy, watercolor village">🌸 Anime Cartoon</button>
+          <button class="preset-chip" data-preset="Drone aerial push-in, golden hour, epic scale">🚁 Drone Aerial</button>
+        </div>
+      </div>
+      <h2>Your Projects <span class="hint">— every project is fully separate</span></h2>
       <form id="new-project-form" class="card form-grid">
-        <input id="np-title" placeholder="নতুন প্রজেক্টের নাম (যেমন: GREY: Zero Hour)" required>
-        <input id="np-style" placeholder="স্টাইল (যেমন: cinematic realistic, teal-orange night)">
+        <input id="np-title" placeholder="New project name (e.g. GREY: Zero Hour)" required>
+        <input id="np-style" placeholder="Style (e.g. cinematic realistic, teal-orange night)">
         <select id="np-aspect">
           <option value="2.39:1">2.39:1 — Cinema widescreen</option>
           <option value="16:9">16:9</option>
@@ -54,7 +85,7 @@
           <option value="Bengali">Bengali / বাংলা</option>
           <option value="Hindi">Hindi</option>
         </select>
-        <button type="submit" class="btn primary">+ নতুন প্রজেক্ট</button>
+        <button type="submit" class="btn primary">+ New Project</button>
       </form>
       <div id="project-list" class="grid"></div>
     </div>
@@ -163,13 +194,13 @@
 
   <!-- ============ HISTORY ============ -->
   <section id="view-history" class="view">
-    <h2>হিস্টোরি <span class="hint">— সব কাজের রেকর্ড</span></h2>
+    <h2>History <span class="hint">— every action, recorded</span></h2>
     <div id="history-list"></div>
   </section>
 
   <!-- ============ SETTINGS ============ -->
   <section id="view-settings" class="view">
-    <h2>সেটিংস</h2>
+    <h2>Settings</h2>
     <div class="card">
       <h3>US Mode 🇺🇸</h3>
       <p class="hint"><strong>US Mode: ON</strong> — অ্যাপের লোকেশন <strong>United States (USA)</strong>, ভাষা English (US), টাইমজোন America/New_York, কারেন্সি USD। সার্ভারও আমেরিকায় (Washington, USA)। পৃথিবীর যেখান থেকেই অ্যাপ খোলা হোক, US Mode-ই চলবে।</p>
